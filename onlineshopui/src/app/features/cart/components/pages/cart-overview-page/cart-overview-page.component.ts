@@ -6,12 +6,14 @@ import {
     inject,
     signal
 } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
 import { CartService } from '../../../services/cart.service';
 import { ProductService } from '../../../../products/services/product.service';
 import { OrdersService } from '../../../../orders/services/orders.service';
 import { SpinnerComponent } from '../../../../../clib/components/spinner/spinner.component';
+import { ErrorMessageComponent } from '../../../../../clib/components/error-message/error-message.component';
 import { CartItemRowComponent } from '../../views/cart-item-row/cart-item-row.component';
 import { CartSummaryComponent } from '../../views/cart-summary/cart-summary.component';
 import { AppNavRoutes } from '../../../../../core/config/constants/navigation.constants';
@@ -21,10 +23,11 @@ import {
     calculateCartSubtotal,
     toCreateOrderDto
 } from '../../../utils/cart.utils';
+import { createAddressForm, AddressFormGroup } from '../../../utils/address-form.utils';
 
 @Component({
     selector: 'app-cart-overview-page',
-    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink],
+    imports: [SpinnerComponent, CartItemRowComponent, CartSummaryComponent, RouterLink, ReactiveFormsModule, ErrorMessageComponent],
     templateUrl: './cart-overview-page.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -35,6 +38,7 @@ export class CartOverviewPageComponent implements OnInit {
     private readonly router = inject(Router);
     private readonly notificationsService = inject(NotificationsService);
 
+    readonly addressForm: AddressFormGroup = createAddressForm();
     readonly cartItems = this.cartService.items;
     readonly products = this.productService.products;
     readonly loading = this.productService.loading;
@@ -73,7 +77,13 @@ export class CartOverviewPageComponent implements OnInit {
     onCheckout(): void {
         if (this.cartItems().length === 0) return;
 
-        const payload = toCreateOrderDto(this.cartItems());
+        if (this.addressForm.invalid) {
+            this.addressForm.markAllAsTouched();
+            return;
+        }
+
+        const address = this.addressForm.getRawValue();
+        const payload = toCreateOrderDto(this.cartItems(), address);
         if (!payload) return;
 
         this.isSubmitting.set(true);
