@@ -8,11 +8,21 @@ import org.springframework.stereotype.Component;
 public class AddressMapper {
 
     public AddressDto toDto(Address address) {
+        if (address == null) return null;
         return AddressDto.builder()
                 .country(address.getCountry())
                 .city(address.getCity())
                 .county(address.getCounty())
                 .streetAddress(address.getStreetAddress())
+                .build();
+    }
+
+    public Address toEntity(AddressDto dto) {
+        return Address.builder()
+                .country(dto.getCountry())
+                .city(dto.getCity())
+                .county(dto.getCounty())
+                .streetAddress(dto.getStreetAddress())
                 .build();
     }
 }

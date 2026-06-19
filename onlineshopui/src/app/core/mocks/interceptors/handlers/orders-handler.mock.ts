@@ -87,7 +87,7 @@ function handleCreateOrder(body: CreateOrderDto): HttpResponse<unknown> {
         id: `order-${mockOrderIdCounter++}`,
         userId: MOCK_USERS[0]?.id ?? 'user-1',
         createdAt: new Date().toISOString(),
-        address: {
+        address: body.address ?? {
             country: 'USA',
             city: 'Seattle',
             county: 'King',
